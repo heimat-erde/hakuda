@@ -23,20 +23,18 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
-
-import binaryninjaui
-import binaryninja as bn
 from pathlib import Path
 import logging
 from .rsconfig import rs_log, SyncStatus
-from PySide6.QtCore import Qt, QRectF, QTimer, QSize
+from PySide6.QtCore import Qt, QTimer, Signal, Slot
+from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QLabel,
     QWidget,
     QFrame,
-    QPushButton,
+    QPushButton
 )
 from PySide6.QtGui import QImage
 
