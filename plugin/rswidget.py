@@ -115,6 +115,7 @@ class SyncSidebarWidget(SidebarWidget):
         self.client_module_row = LabelWidget("Module:", "n/a")
         self.datatype_row = LabelWidget("View Type:", "None")
         self.offset_row = LabelWidget("Offset:", hex(0))
+        self.offset_row.clicked.connect(self.jump_to_offset)
 
         status_grid.addWidget(self.status_row)
         status_grid.addWidget(self.client_dbg_row)
@@ -183,7 +184,29 @@ class SyncSidebarWidget(SidebarWidget):
         Args:
             offset (int): The new offset
         """
-        self.offset_row.set_value(hex(offset))
+        offset = hex(offset)
+        if self._plugin._is_current_module_in_view():
+            offset = f'<a href="#">{offset}</a>'
+
+        self.offset_row.set_link_text(offset)
+
+    @Slot()
+    def jump_to_offset(self):
+        """
+        Jump to specific offset after clicking on widget label
+        """
+        if self.data is None:
+            return 0
+
+        # clean html
+        address = self.offset_row.get_value().replace(
+            '<a href="#">', '').replace('</a>', '')
+
+        try:
+            address = int(address, 16)
+            self._plugin.goto(self.data.image_base, address)
+        except ValueError:
+            rs_log(f"Failed to jump to {address}", logging.ERROR)
 
     def reset_client(self):
         """
@@ -255,6 +278,7 @@ class LabelWidget(QWidget):
 
     This is used to display runtime information in the sidebar to the user
     """
+    clicked = Signal()
 
     def __init__(self, key_text, value_text):
         """
@@ -282,6 +306,22 @@ class LabelWidget(QWidget):
     def set_value(self, text):
         """Sets the text of the value label."""
         self.value_label.setText(str(text))
+
+    def get_value(self):
+        """Get the text of the value label."""
+        return self.value_label.text()
+
+    def set_link_text(self, text):
+        rs_log(text)
+        self.setCursor(QCursor(Qt.ForbiddenCursor))
+        if text.startswith("<a"):
+            self.setCursor(QCursor(Qt.PointingHandCursor))
+        self.value_label.setText(f"{text}")
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.clicked.emit()
+        super(LabelWidget, self).mousePressEvent(event)
 
     def set_color(self, theme_color):
         """
