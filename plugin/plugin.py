@@ -291,7 +291,7 @@ class SyncPlugin:
             logging.DEBUG,
         )
 
-        if not rebased_addr:
+        if rebased_addr:
             # We are in the module loaded by Binary Ninja, navigate and update UI.
             rs_log(f"Navigating to {hex(rebased_addr)}...", logging.DEBUG)
             self._main_thread_queue.put(
